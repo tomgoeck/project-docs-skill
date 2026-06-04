@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Berlin Office — Project Docs</title>
+
+<!-- claude:meta:start -->
+<script type="application/json" id="meta">
+{
+  "project": "Berlin Office",
+  "tagline": "Der digitale Makler für Büroflächen in Berlin",
+  "url": "https://www.berlin-office.de",
+  "lastUpdated": "2026-05-19",
+  "currentFocus": "—",
+  "lastCompleted": "Initial project-docs setup",
+  "nextUp": "—",
+  "blockers": [],
+  "health": { "featuresDone": 12, "featuresTotal": 14 }
+}
+</script>
+<!-- claude:meta:end -->
+
+<style>
+  :root {
+    --brand-primary: #1772FA;
+    --brand-accent:  #07BCFB;
+
+    --bg: #fafafa; --surface: #ffffff; --surface-2: #f4f4f5;
+    --border: #e4e4e7; --text: #18181b; --text-muted: #71717a;
+    --success: #16a34a; --warning: #ea580c; --danger: #dc2626; --info: #0284c7;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.03);
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #09090b; --surface: #18181b; --surface-2: #27272a;
+      --border: #3f3f46; --text: #fafafa; --text-muted: #a1a1aa;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+  .header { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .header img.logo { width: 56px; height: 56px; border-radius: var(--radius); object-fit: cover; }
+  .header h1 { font-size: 24px; font-weight: 700; }
+  .header .tagline { color: var(--text-muted); font-size: 14px; margin-top: 2px; }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; }
+  .tab { background: none; border: none; padding: 12px 16px; font-size: 14px; font-weight: 500; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--brand-primary); border-bottom-color: var(--brand-primary); }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  h2 { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+  h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  p  { color: var(--text); margin-bottom: 12px; }
+  .muted { color: var(--text-muted); font-size: 14px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--surface-2); }
+  .badge.done       { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+  .badge.wip        { background: color-mix(in srgb, var(--warning) 15%, transparent); color: var(--warning); }
+  .badge.planned    { background: color-mix(in srgb, var(--info) 15%, transparent);    color: var(--info); }
+  .badge.deprecated { background: var(--surface-2); color: var(--text-muted); text-decoration: line-through; }
+
+  .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .status-item { padding: 12px 16px; background: var(--surface-2); border-radius: var(--radius); }
+  .status-item .label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); margin-bottom: 4px; }
+  .status-item .value { font-size: 14px; font-weight: 500; }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+  .swatch { width: 100px; }
+  .swatch .chip { height: 80px; border-radius: var(--radius); border: 1px solid var(--border); }
+  .swatch .name { font-size: 12px; margin-top: 6px; font-family: var(--font-mono); color: var(--text-muted); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  td code { font-family: var(--font-mono); font-size: 12px; background: var(--surface-2); padding: 2px 6px; border-radius: 4px; }
+
+  .screenshots { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .screenshot img { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); display: block; }
+  .screenshot .caption { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+  .changelog-entry { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .changelog-entry .date { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); min-width: 90px; }
+  .changelog-entry:last-child { border-bottom: none; }
+
+  pre { background: var(--surface-2); padding: 14px; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; }
+  dl dt { font-weight: 600; margin-top: 8px; }
+  dl dd { color: var(--text-muted); font-size: 14px; margin-left: 0; }
+
+  /* Forms */
+  form.bo-form { display: grid; gap: 10px; }
+  form.bo-form label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+  form.bo-form input, form.bo-form textarea, form.bo-form select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text); font: inherit; font-size: 14px;
+  }
+  form.bo-form textarea { min-height: 70px; resize: vertical; }
+  form.bo-form input:focus, form.bo-form textarea:focus, form.bo-form select:focus { outline: 2px solid var(--brand-primary); outline-offset: -1px; border-color: var(--brand-primary); }
+  form.bo-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+  .btn:hover { background: var(--surface-2); }
+  .btn.primary { background: var(--brand-primary); color: #fff; border-color: var(--brand-primary); }
+  .btn.primary:hover { filter: brightness(.95); }
+  .btn.ghost { background: transparent; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+  /* Assets grid */
+  .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+  .asset { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); display: flex; flex-direction: column; }
+  .asset .thumb { aspect-ratio: 4/3; background: var(--surface-2) center/contain no-repeat; }
+  .asset .meta { padding: 10px 12px; font-size: 12px; }
+  .asset .meta .name { font-family: var(--font-mono); font-size: 11px; word-break: break-all; }
+  .asset .meta .src { color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; margin-top: 4px; }
+  .asset a { color: var(--brand-primary); text-decoration: none; }
+  .asset a:hover { text-decoration: underline; }
+
+  /* Spacing tokens */
+  .spacing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+  .spacing-item { padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); text-align: center; }
+  .spacing-item .bar { background: var(--brand-primary); height: 6px; margin: 6px auto; border-radius: 3px; }
+  .spacing-item .label { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+  /* Wishlist item with remove */
+  .wishlist-item { position: relative; }
+  .wishlist-item .remove { position: absolute; top: 8px; right: 8px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 4px; }
+  .wishlist-item .remove:hover { color: var(--danger); }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-size: 13px; opacity: 0; transform: translateY(8px); transition: all .25s ease; pointer-events: none; z-index: 999; }
+  .toast.show { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- claude:header:start -->
+  <header class="header">
+    <img class="logo" src="assets/logo.png" alt="Berlin Office">
+    <div>
+      <h1>Berlin Office</h1>
+      <div class="tagline">Der digitale Makler für Büroflächen in Berlin</div>
+    </div>
+  </header>
+  <!-- claude:header:end -->
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="features">Features</button>
+    <button class="tab" data-tab="design">Design</button>
+    <button class="tab" data-tab="architecture">Architecture</button>
+    <button class="tab" data-tab="wishlist">Wishlist</button>
+    <button class="tab" data-tab="changelog">Changelog</button>
+  </nav>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="panel active" id="overview">
+    <!-- claude:overview:start -->
+
+    <!-- claude:overview:pitch:start -->
+    <div class="card">
+      <h3>What is this project?</h3>
+      <p>Berlin Office ist eine Plattform der INVARIANT Immobilien &amp; Consulting GmbH zur digitalen Vermittlung von Büroflächen in Berlin. Sie verbindet KI-gestützte Exposé-Verarbeitung (OpenAI / GPT-4o Vision, pgvector-Embeddings) mit interaktiver Karten- und Bezirkssuche, Lead-Tracking und einem Admin-Backoffice für Maklerinnen und Eigentümer.</p>
+    </div>
+    <!-- claude:overview:pitch:end -->
+
+    <!-- claude:overview:status:start -->
+    <div class="card">
+      <h3>Where are we right now?</h3>
+      <div class="status-grid">
+        <div class="status-item"><div class="label">Last touched</div><div class="value">2026-05-19</div></div>
+        <div class="status-item"><div class="label">Currently working on</div><div class="value">—</div></div>
+        <div class="status-item"><div class="label">Last completed</div><div class="value">Du-Form-Umstellung, Hero-Redesign, Filter unter Karte, Distanzen runden in KI-Texten</div></div>
+        <div class="status-item"><div class="label">Next up</div><div class="value">Chatbot auf Du-Form trainieren</div></div>
+      </div>
+    </div>
+    <!-- claude:overview:status:end -->
+
+    <!-- claude:overview:health:start -->
+    <div class="card">
+      <h3>Health</h3>
+      <p class="muted">Features done: <strong>12/14</strong> · Wishlist items: <strong>1</strong></p>
+    </div>
+    <!-- claude:overview:health:end -->
+
+    <!-- claude:overview:blockers:start -->
+    <div class="card">
+      <h3>Blockers &amp; Open Questions</h3>
+      <p class="muted">None right now.</p>
+    </div>
+    <!-- claude:overview:blockers:end -->
+
+    <!-- claude:overview:end -->
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="panel" id="features">
+    <!-- claude:features:start -->
+    <div class="grid grid-2">
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Karten- &amp; Bezirkssuche</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p>Leaflet-Karte mit Bezirksgrenzen, Kernlagen-Filter, Preis-/Flächen-Slider unterhalb der Karte. Treffer werden als Pill-Marker angezeigt.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>KI-Suche &amp; semantische Vorschläge</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p>Volltextsuche + Vektorsuche per pgvector (OpenAI <code>text-embedding-3-small</code>, 1536d). Drei klickbare Suchbeispiele auf der Startseite.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Exposé-Detailseite (Bürofläche)</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p><code>/immobilie/[id]</code>: H1 = qm · €/m² · Geschoss, Titel als Untertitel, "Bezugsfertig ab" prominent, Galerie ohne "Objektfotos"-Headline, Objektnummer dezent am Fuß.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Angebots-/Gebäudeseite</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p><code>/objekt/[id]</code> zeigt "Flächen im Bürohaus" mit qm/€/m²/Geschoss-Format. ÖPNV-Distanzen werden auf 50&nbsp;m gerundet.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Exposé-Upload &amp; KI-Parsing</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p>PDF/JPG-Upload, Textextraktion (<code>pdf-parse</code>), Bild-Klassifikation per GPT-4o Vision, Python-Service für PyMuPDF/Pillow, Speicherung in <code>upload_sessions</code>.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>KI-Beschreibungen</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p>OpenAI-Streaming-Endpoint generiert Gebäude-Beschreibungen. Meter-Angaben werden vor und nach der Generierung auf 50-m-Schritte gerundet (min. 50&nbsp;m).</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Lead-Tracking &amp; Mailversand</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p><code>/api/inquiries/create</code> speichert Anfragen, versendet Broker-Mail (nodemailer) und optionale User-Kopie. Telefon-Klicks werden über <code>/api/system/interaction</code> getrackt.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Merkliste (ehem. Portfolio)</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p><code>/portfolio</code> — clientseitige Merkliste, Sammelanfrage möglich. Begrifflichkeit projektweit auf "Merkliste" umgestellt.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Bezirks-Landingpages &amp; Blog</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p>SEO-Routen <code>/buero-mieten-[bezirk]</code> für 12 Bezirke + Ratgeber-Blog unter <code>/blog</code>.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Admin/Backoffice</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p><code>/bo-admin</code> — Cookie-Auth (<code>bo_admin_session</code>), Module: Angebote, Anfragen, Eigentümer, Inhalte, Datenbankansicht. Tab "Import" für Rohimport.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Public API &amp; MCP-Server</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p><code>/api/public/v1/search</code> + OpenAPI 3.1 unter <code>/openapi.json</code>. MCP-Server <code>mcp-server.ts</code> mit Tools <code>search_offices</code>, <code>get_office_details</code>, <code>list_districts</code>.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Du-Form &amp; Hero-Redesign</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p>Gesamte Seite von "Sie" auf "Du" umgestellt. Neue Headline "Büro mieten in Berlin / Intelligent suchen. Sofort finden. Direkt vergleichen." Suchplatzhalter und 3 Suchbeispiele aktualisiert.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="wip" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Chatbot</h3>
+          <span class="badge wip">In progress</span>
+        </div>
+        <p><code>/api/chat</code> existiert; Training/Persona muss noch konsequent auf Du-Form umgestellt werden.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+      <article class="card" data-status="done" data-updated="2026-05-19">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>i18n (DE/EN)</h3>
+          <span class="badge done">Done</span>
+        </div>
+        <p><code>next-intl</code> mit <code>[locale]</code>-Routing. Übersetzungen in <code>messages/de.json</code> und <code>messages/en.json</code>. Übersetzungsskripte unter <code>scripts/translate-*</code>.</p>
+        <p class="muted">Updated: 2026-05-19</p>
+      </article>
+
+    </div>
+    <!-- claude:features:end -->
+  </section>
+
+  <!-- ============ DESIGN ============ -->
+  <section class="panel" id="design">
+    <!-- claude:design:start -->
+
+    <!-- claude:design:colors:start -->
+    <div class="card">
+      <h3>Brand Colors</h3>
+      <div class="swatches">
+        <div class="swatch"><div class="chip" style="background:#1772FA"></div><div class="name">Primary Dark<br>#1772FA</div></div>
+        <div class="swatch"><div class="chip" style="background:#07BCFB"></div><div class="name">Primary Light<br>#07BCFB</div></div>
+        <div class="swatch"><div class="chip" style="background:#171717"></div><div class="name">Foreground<br>#171717</div></div>
+        <div class="swatch"><div class="chip" style="background:#ffffff;border:1px solid #e4e4e7"></div><div class="name">Background<br>#FFFFFF</div></div>
+      </div>
+      <p class="muted" style="margin-top:12px;">Quelle: <code>app/globals.css</code> (<code>--primary-dark</code>, <code>--primary-light</code>).</p>
+    </div>
+    <!-- claude:design:colors:end -->
+
+    <!-- claude:design:typography:start -->
+    <div class="card">
+      <h3>Typography</h3>
+      <p>Primary font: <strong>Geist Sans</strong> (<code>--font-geist-sans</code>), Mono: <strong>Geist Mono</strong>.</p>
+      <p class="muted">Tailwind v4 + styled-jsx. Globale Klassen in <code>app/globals.css</code>: <code>.form-input</code>, <code>.bo-container</code>, <code>.bo-hero</code>, <code>.bo-example</code>, Marker-Stile.</p>
+    </div>
+    <!-- claude:design:typography:end -->
+
+    <!-- claude:design:assets:start -->
+    <div class="card">
+      <h3>Brand Assets</h3>
+      <p class="muted">Original-Dateien im Repo. Klick zum Ansehen oder Herunterladen. Kopien für die Doku liegen in <code>project-docs/assets/</code>.</p>
+      <div class="asset-grid">
+        <figure class="asset">
+          <div class="thumb" style="background-image:url('assets/logo-full.png');"></div>
+          <figcaption class="meta">
+            <div><strong>Logo (full)</strong></div>
+            <div class="name">logo-full.png</div>
+            <div class="src"><a href="../public/logos/logo-full.png">public/logos/logo-full.png</a></div>
+          </figcaption>
+        </figure>
+        <figure class="asset">
+          <div class="thumb" style="background-image:url('assets/logo-512.png');"></div>
+          <figcaption class="meta">
+            <div><strong>Logo 512</strong></div>
+            <div class="name">logo-512.png</div>
+            <div class="src"><a href="../public/logos/logo-512.png">public/logos/logo-512.png</a></div>
+          </figcaption>
+        </figure>
+        <figure class="asset">
+          <div class="thumb" style="background-image:url('assets/logo-192.png');"></div>
+          <figcaption class="meta">
+            <div><strong>Logo 192 (PWA / Apple-Touch)</strong></div>
+            <div class="name">logo-192.png</div>
+            <div class="src"><a href="../public/logos/logo-192.png">public/logos/logo-192.png</a></div>
+          </figcaption>
+        </figure>
+        <figure class="asset">
+          <div class="thumb" style="background-image:url('assets/berlin-skyline-header.png');"></div>
+          <figcaption class="meta">
+            <div><strong>Skyline-Header</strong></div>
+            <div class="name">berlin-skyline-header.png</div>
+            <div class="src"><a href="../public/images/berlin-skyline-header.png">public/images/berlin-skyline-header.png</a></div>
+          </figcaption>
+        </figure>
+        <figure class="asset">
+          <div class="thumb" style="background-image:url('assets/hero-background-homepage.png');"></div>
+          <figcaption class="meta">
+            <div><strong>Hero-Background</strong></div>
+            <div class="name">hero-background-homepage.png</div>
+            <div class="src"><a href="../public/images/hero-background-homepage.png">public/images/hero-background-homepage.png</a></div>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="muted" style="margin-top:14px;">Weitere Motive (Bezirke, Team, Mission, Features) liegen in <code>public/images/</code> — siehe Verzeichnis direkt im Repo.</p>
+    </div>
+    <!-- claude:design:assets:end -->
+
+    <!-- claude:design:spacing:start -->
+    <div class="card">
+      <h3>Spacing &amp; Layout</h3>
+      <p class="muted">Globale Container und Spacing-Stufen. Quelle: Tailwind v4 Default-Scale + Klassen in <code>app/globals.css</code>.</p>
+      <div class="spacing-grid">
+        <div class="spacing-item"><div class="bar" style="width:4px"></div><div class="label">4px · h-1</div></div>
+        <div class="spacing-item"><div class="bar" style="width:8px"></div><div class="label">8px · h-2</div></div>
+        <div class="spacing-item"><div class="bar" style="width:16px"></div><div class="label">16px · h-4</div></div>
+        <div class="spacing-item"><div class="bar" style="width:24px"></div><div class="label">24px · h-6</div></div>
+        <div class="spacing-item"><div class="bar" style="width:32px"></div><div class="label">32px · h-8 (Hero↔Map Mobile)</div></div>
+        <div class="spacing-item"><div class="bar" style="width:48px"></div><div class="label">48px · h-12 (Hero↔Map Desktop)</div></div>
+        <div class="spacing-item"><div class="bar" style="width:64px"></div><div class="label">64px · h-16</div></div>
+        <div class="spacing-item"><div class="bar" style="width:96px"></div><div class="label">96px · h-24</div></div>
+      </div>
+      <h3 style="margin-top:18px;">Container &amp; Breakpoints</h3>
+      <ul>
+        <li><code>.bo-container</code> — zentraler Content-Wrapper (in <code>globals.css</code>), gepolstert über Tailwind.</li>
+        <li>Breakpoints: <code>sm</code> 640&nbsp;px · <code>md</code> 768&nbsp;px · <code>lg</code> 1024&nbsp;px · <code>xl</code> 1280&nbsp;px · <code>2xl</code> 1536&nbsp;px.</li>
+        <li>Border-Radius: Karten/Marker 8&nbsp;px, Pill-Marker 20&nbsp;px, Buttons 8&nbsp;px.</li>
+        <li>Schatten: Karten <code>0 1px 3px rgba(0,0,0,.05)</code>, Map-Marker <code>0 2px 6px rgba(0,0,0,.3)</code>.</li>
+      </ul>
+      <h3 style="margin-top:18px;">Wichtige Layout-Entscheidungen</h3>
+      <ul>
+        <li>Hero → Map: dedizierter Spacer <code>&lt;div class="h-8 sm:h-12" /&gt;</code> zwischen Section und Container (Padding wurde von <code>.bo-hero</code> abgefangen).</li>
+        <li>Filter-Bar liegt <em>unter</em> der Karte; OpenStreetMap-Attribution darunter.</li>
+        <li>Bürofläche-Cards: H1 = qm · €/m² · Geschoss; Titel als Subtitle (max. 200 Zeichen).</li>
+      </ul>
+    </div>
+    <!-- claude:design:spacing:end -->
+
+    <!-- claude:design:screenshots:start -->
+    <div class="card">
+      <h3>Screenshots</h3>
+      <p class="muted">Captured via <code>take-screenshots.mjs</code>. Re-run when UI changes meaningfully.</p>
+      <div class="screenshots">
+        <figure class="screenshot"><img src="screenshots/home.png" alt="Startseite"><figcaption class="caption">Home · 2026-05-19</figcaption></figure>
+        <figure class="screenshot"><img src="screenshots/immobilie.png" alt="Bürofläche"><figcaption class="caption">Bürofläche · 2026-05-19</figcaption></figure>
+        <figure class="screenshot"><img src="screenshots/objekt.png" alt="Angebot"><figcaption class="caption">Angebot/Gebäude · 2026-05-19</figcaption></figure>
+        <figure class="screenshot"><img src="screenshots/kontakt.png" alt="Kontakt"><figcaption class="caption">Kontakt · 2026-05-19</figcaption></figure>
+        <figure class="screenshot"><img src="screenshots/preise.png" alt="Preise"><figcaption class="caption">Preise · 2026-05-19</figcaption></figure>
+        <figure class="screenshot"><img src="screenshots/eigentumer.png" alt="Eigentümer"><figcaption class="caption">Eigentümer · 2026-05-19</figcaption></figure>
+        <figure class="screenshot"><img src="screenshots/expose-upload.png" alt="Exposé Upload"><figcaption class="caption">Exposé-Upload · 2026-05-19</figcaption></figure>
+        <figure class="screenshot"><img src="screenshots/faq.png" alt="FAQ"><figcaption class="caption">FAQ · 2026-05-19</figcaption></figure>
+      </div>
+    </div>
+    <!-- claude:design:screenshots:end -->
+
+    <!-- claude:design:end -->
+  </section>
+
+  <!-- ============ ARCHITECTURE ============ -->
+  <section class="panel" id="architecture">
+    <!-- claude:architecture:start -->
+
+    <!-- claude:architecture:stack:start -->
+    <div class="card">
+      <h3>Tech Stack</h3>
+      <ul>
+        <li><strong>Frontend:</strong> Next.js 16 (App Router, Turbopack), React 19, TypeScript 5, Tailwind CSS 4 + styled-jsx, next-intl 4.</li>
+        <li><strong>Maps:</strong> Leaflet 1.9, react-leaflet 5, GeoJSON (<code>bezirksgrenzen.geojson</code>).</li>
+        <li><strong>Backend:</strong> Next.js API Routes (nodejs runtime, force-dynamic), kein separater Server.</li>
+        <li><strong>Datenbank:</strong> PostgreSQL 16 + pgvector, Queries über <code>pg</code> (kein ORM).</li>
+        <li><strong>AI:</strong> OpenAI SDK (GPT-4o Vision, <code>text-embedding-3-small</code>), Gemini-Bildmodell optional.</li>
+        <li><strong>E-Mail:</strong> nodemailer (SMTP), Mock wenn kein Host gesetzt.</li>
+        <li><strong>Python-Service:</strong> PyMuPDF, Pillow, numpy (PDF-Bildextraktion).</li>
+        <li><strong>Hosting:</strong> Linux-Server hinter nginx + PM2, App-Port 3005.</li>
+      </ul>
+    </div>
+    <!-- claude:architecture:stack:end -->
+
+    <!-- claude:architecture:overview:start -->
+    <div class="card">
+      <h3>Architecture Overview</h3>
+      <p>Eine Next.js-App liefert Public- und Admin-Frontend; API-Routes übernehmen Search, Lead- und Upload-Logik. PostgreSQL hält Properties, Buildings, Bilder, Inquiries und CMS-Inhalte; pgvector liefert semantische Treffer. Beim Exposé-Upload streamt das Frontend PDFs an einen Python-Service zur Bildextraktion und ruft OpenAI für Klassifikation/Beschreibung auf; Embeddings landen direkt in der DB. Eine öffentliche API (<code>/api/public/v1/...</code>) und ein MCP-Server stellen die Daten für externe KI-Assistenten bereit.</p>
+    </div>
+    <!-- claude:architecture:overview:end -->
+
+    <!-- claude:architecture:filemap:start -->
+    <div class="card">
+      <h3>File Map</h3>
+      <p class="muted">Top-level Konzept → Pfad (folge Imports für Tieferes).</p>
+      <table>
+        <thead><tr><th>Konzept</th><th>Datei(en)</th></tr></thead>
+        <tbody>
+          <tr><td>App-Layout, Telefon, Metadaten</td><td><code>app/layout.tsx</code></td></tr>
+          <tr><td>Locale-Wrapper (i18n)</td><td><code>app/[locale]/layout.tsx</code></td></tr>
+          <tr><td>Homepage (Hero, Karte, Filter, Liste)</td><td><code>app/[locale]/page.tsx</code></td></tr>
+          <tr><td>Angebot / Gebäude</td><td><code>app/[locale]/(routes)/objekt/[id]/page.tsx</code></td></tr>
+          <tr><td>Bürofläche / Exposé</td><td><code>app/[locale]/(routes)/immobilie/[id]/page.tsx</code></td></tr>
+          <tr><td>Exposé-Upload-Flow</td><td><code>app/[locale]/(routes)/expose/</code></td></tr>
+          <tr><td>Bezirks-Landingpages</td><td><code>app/[locale]/(routes)/buero-mieten/</code></td></tr>
+          <tr><td>Merkliste / Portfolio</td><td><code>app/[locale]/(routes)/portfolio/page.tsx</code></td></tr>
+          <tr><td>Kontaktformular</td><td><code>app/[locale]/(routes)/kontakt/page.tsx</code></td></tr>
+          <tr><td>FAQ / Preise / Eigentümer</td><td><code>app/[locale]/(routes)/{faq,preise,eigentumer}/</code></td></tr>
+          <tr><td>Admin-Backoffice</td><td><code>app/bo-admin/</code>, Guards in <code>proxy.ts</code></td></tr>
+          <tr><td>Admin-Login</td><td><code>app/admin-login/</code></td></tr>
+          <tr><td>UI-Komponenten</td><td><code>app/components/</code> (Navigation, BuildingCard, PropertyCard, BackToPrevious, …)</td></tr>
+          <tr><td>Admin-Formulare</td><td><code>app/components/admin/BuildingForm.tsx</code>, <code>PropertyForm.tsx</code></td></tr>
+          <tr><td>Property-Suche (Vektor + Filter)</td><td><code>app/api/properties/search/</code></td></tr>
+          <tr><td>Public API</td><td><code>app/api/public/</code>, <code>public/openapi.json</code></td></tr>
+          <tr><td>Exposé-Upload &amp; Save</td><td><code>app/api/expose/upload/</code>, <code>app/api/expose/save/</code></td></tr>
+          <tr><td>KI-Beschreibungs-Generator</td><td><code>app/api/admin/buildings/generate-description/route.ts</code></td></tr>
+          <tr><td>Inquiries / Lead-Mailversand</td><td><code>app/api/inquiries/create/</code></td></tr>
+          <tr><td>Bildverarbeitung (Sharp)</td><td><code>lib/image-processing.ts</code></td></tr>
+          <tr><td>DB-Client</td><td><code>lib/db.ts</code></td></tr>
+          <tr><td>Geo-Helpers</td><td><code>lib/geo-utils.ts</code>, <code>bezirksgrenzen.geojson</code></td></tr>
+          <tr><td>Übersetzungen</td><td><code>messages/de.json</code>, <code>messages/en.json</code></td></tr>
+          <tr><td>Migrationen</td><td><code>migrations/0NN_*.sql</code> (durchnummeriert)</td></tr>
+          <tr><td>Seeds</td><td><code>scripts/seed-real-data.ts</code>, <code>init_with_site_content.sql</code></td></tr>
+          <tr><td>Python-Bildextraktion</td><td><code>python-services/pdf_image_extractor.py</code></td></tr>
+          <tr><td>MCP-Server</td><td><code>mcp-server.ts</code></td></tr>
+          <tr><td>KI-LLM-Übersicht</td><td><code>public/llms.txt</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- claude:architecture:filemap:end -->
+
+    <!-- claude:architecture:entrypoints:start -->
+    <div class="card">
+      <h3>Entry Points</h3>
+      <ul>
+        <li><code>app/layout.tsx</code> — Root-Layout (Telefonnummer, Metadata).</li>
+        <li><code>app/[locale]/page.tsx</code> — Startseite, Suche, Karte.</li>
+        <li><code>proxy.ts</code> — Middleware, schützt <code>/bo-admin</code>.</li>
+        <li><code>next.config.ts</code> — Next-Konfiguration.</li>
+        <li><code>mcp-server.ts</code> — MCP-Server für externe KI-Clients.</li>
+      </ul>
+    </div>
+    <!-- claude:architecture:entrypoints:end -->
+
+    <!-- claude:architecture:conventions:start -->
+    <div class="card">
+      <h3>Conventions</h3>
+      <ul>
+        <li><strong>Folder structure:</strong> <code>app/[locale]/(routes)/...</code> für lokalisierte Seiten; API unter <code>app/api/...</code>; UI-Bausteine in <code>app/components/</code>.</li>
+        <li><strong>Naming:</strong> Routen-Slugs Deutsch (z.&nbsp;B. <code>/objekt</code>, <code>/immobilie</code>), UI-Label seit 05/2026: "Angebot" statt "Objekt", "Merkliste" statt "Portfolio", "Gebäudedaten" statt "Objektdaten", "Untertitel" als Backend-Label für <code>property.title</code>.</li>
+        <li><strong>State:</strong> Server-Components default; Client-Components markiert mit <code>"use client"</code>. Kein Redux/Zustand — Filter/Merkliste über Context / lokalen Storage.</li>
+        <li><strong>Ansprache:</strong> Komplette Site Du-Form (seit 05/2026).</li>
+        <li><strong>Datenformat:</strong> Stockwerk "0" → "EG", "-1" → "1. UG", positive → "N. OG"; Distanzen in 50-m-Schritten (Minimum 50&nbsp;m); Untertitel max. 200 Zeichen.</li>
+        <li><strong>Commits:</strong> kurz, deutsch, kleinschreibend (siehe <code>git log</code>).</li>
+      </ul>
+    </div>
+    <!-- claude:architecture:conventions:end -->
+
+    <!-- claude:architecture:integrations:start -->
+    <div class="card">
+      <h3>External Integrations</h3>
+      <ul>
+        <li><strong>OpenAI:</strong> GPT-4o (Vision &amp; Streaming-Text) für Exposé-Parsing und Beschreibungen; <code>text-embedding-3-small</code> für Vektorsuche.</li>
+        <li><strong>Gemini:</strong> optionales Bildmodell (<code>GEMINI_IMAGE_MODEL</code>).</li>
+        <li><strong>OpenStreetMap / Nominatim:</strong> Geocoding, Kartentiles via Leaflet.</li>
+        <li><strong>SMTP:</strong> Lead-Mails via nodemailer.</li>
+        <li><strong>Cloudflare Turnstile:</strong> Spamschutz auf Formularen.</li>
+        <li><strong>Roundcube:</strong> eingebetteter Webmail-Client unter <code>/webmail</code>.</li>
+        <li><strong>Redis:</strong> Caching / Rate-Limit (<code>REDIS_URL</code>).</li>
+      </ul>
+    </div>
+    <!-- claude:architecture:integrations:end -->
+
+    <!-- claude:architecture:db:start -->
+    <div class="card">
+      <h3>Database Schema (summary)</h3>
+      <p class="muted">PostgreSQL 16 mit pgvector. High-level Tabellen:</p>
+      <ul>
+        <li><code>buildings</code> — Gebäude/Angebote (ehem. Teil von properties).</li>
+        <li><code>properties</code> — einzelne Büroflächen (Title = Untertitel, area_sqm, rent_monthly, floor_number, available_from, embedding vector(1536)).</li>
+        <li><code>property_images</code>, <code>floor_plans</code> — Medien mit Captions, Thumbnail-Flag.</li>
+        <li><code>inquiries</code> — Leads inkl. Rating, Notes, Type.</li>
+        <li><code>upload_sessions</code> — Exposé-Upload-Status / extrahierte Daten.</li>
+        <li><code>site_content</code> — CMS-Inhalte, gepflegt im Backoffice.</li>
+      </ul>
+      <p class="muted">Migrationen aufsteigend in <code>migrations/</code> (001 – 020+).</p>
+    </div>
+    <!-- claude:architecture:db:end -->
+
+    <!-- claude:architecture:env:start -->
+    <div class="card">
+      <h3>Environment Variables (names only)</h3>
+      <pre>DATABASE_URL
+OPENAI_API_KEY
+GEMINI_API_KEY
+GEMINI_IMAGE_MODEL
+ADMIN_SESSION_SECRET
+TURNSTILE_SITE_KEY
+TURNSTILE_SECRET_KEY
+TURNSTILE_BYPASS_LOCAL_DEV
+SMTP_HOST
+SMTP_PORT
+SMTP_USER
+SMTP_PASS
+SMTP_FROM
+ROUNDCUBE_INTERNAL_URL
+ROUNDCUBE_PUBLIC_BASE_PATH
+ROUNDCUBE_EMBED
+ROUNDCUBE_AUTOLOGIN_USER
+ROUNDCUBE_AUTOLOGIN_PASS
+ROUNDCUBEMAIL_DEFAULT_HOST
+ROUNDCUBEMAIL_DEFAULT_PORT
+ROUNDCUBEMAIL_SMTP_SERVER
+ROUNDCUBEMAIL_SMTP_PORT
+ROUNDCUBEMAIL_DB_TYPE
+ROUNDCUBEMAIL_PLUGINS
+ROUNDCUBEMAIL_SKIN
+REDIS_URL
+REDIS_TLS_REJECT_UNAUTHORIZED
+UPLOAD_DIR
+MAX_FILE_SIZE_MB
+USE_GPT4_VISION_FOR_IMAGES
+APP_VERSION
+BUILD_NUMBER</pre>
+    </div>
+    <!-- claude:architecture:env:end -->
+
+    <!-- claude:architecture:commands:start -->
+    <div class="card">
+      <h3>Common Commands</h3>
+      <pre>npm run dev               # Next.js dev server (Turbopack) auf Port 3005
+npm run build             # Production-Build
+npm run start             # Production-Server, Port 3005
+npm run lint              # ESLint
+npm run migrate           # tsx scripts/migrate.ts
+npm run db:seed           # 50 Testobjekte einspielen
+npm run import:legacy     # Legacy-Daten importieren
+npm run translate:all     # Messages, Blog, Properties übersetzen
+node project-docs/take-screenshots.mjs   # Screenshots refreshen</pre>
+    </div>
+    <!-- claude:architecture:commands:end -->
+
+    <!-- claude:architecture:decisions:start -->
+    <div class="card">
+      <h3>Decisions Log</h3>
+      <ul>
+        <li><strong>2026-05-19:</strong> project-docs/ als lebendige Doku eingeführt — Single-Source-of-Truth für Architektur, Features, Wishlist, Changelog. Wird über Skill „project-docs" bei jedem Plan aufgemacht und nach jeder relevanten Änderung gepflegt.</li>
+        <li><strong>2026-05-19:</strong> Komplette Umstellung von Sie- auf Du-Form für Frontend &amp; geplant für Chatbot — Markenstimme.</li>
+        <li><strong>2026-05-19:</strong> Terminologie projektweit von "Objekt"/"Portfolio" auf "Angebot"/"Merkliste" geändert; <code>property.title</code> bleibt als Feld, wird im UI als "Untertitel" geführt.</li>
+        <li><strong>2026-05-19:</strong> ÖPNV-Distanzen werden in der UI <em>und</em> in KI-generierten Texten auf 50&nbsp;m gerundet (min. 50&nbsp;m) — sowohl beim Prompt-Input als auch per Regex auf dem Output, damit Streaming-Texte konsistent bleiben.</li>
+        <li><strong>2026-05-19:</strong> Bürofläche-Karte zeigt qm · €/m² · Geschoss statt Titel als Hauptzeile; Titel wandert in Untertitel (max. 200 Zeichen). Begründung: Numerische Eckdaten sind beim Vergleich wichtiger als der Marketingtitel.</li>
+        <li><strong>2026-05-19:</strong> Filter unter die Karte verschoben, Map-Attribution unter den Filter — bessere Sichtbarkeit der Karte oberhalb des Folds.</li>
+        <li><strong>Älter:</strong> Kein ORM — direkte SQL-Queries via <code>pg</code>. pgvector statt externe Vektor-DB (eine DB, niedrigere Betriebskosten).</li>
+      </ul>
+    </div>
+    <!-- claude:architecture:decisions:end -->
+
+    <!-- claude:architecture:glossary:start -->
+    <div class="card">
+      <h3>Domain Glossary</h3>
+      <dl>
+        <dt>Angebot (vorher: Objekt)</dt><dd>Bürohaus/Gebäude, das ein oder mehrere Büroflächen enthält. URL bleibt <code>/objekt/[id]</code>, das UI-Label ist "Angebot".</dd>
+        <dt>Bürofläche / Immobilie</dt><dd>Einzelne Mieteinheit innerhalb eines Angebots. URL <code>/immobilie/[id]</code>.</dd>
+        <dt>Merkliste (vorher: Portfolio)</dt><dd>Vom Nutzer gesammelte Büroflächen für Sammelanfragen. URL bleibt <code>/portfolio</code>.</dd>
+        <dt>Kernlage</dt><dd>Vordefinierte Bürozonen Berlins (Regierungsviertel, Potsdamer Platz, Alexanderplatz, City-West, Mediaspree, Adlershof).</dd>
+        <dt>Untertitel</dt><dd>Backend-Label für das DB-Feld <code>properties.title</code>; im Frontend als kleiner Subtext unter den Eckdaten dargestellt.</dd>
+        <dt>Embedding</dt><dd>Vektor (1536d) aus OpenAI, in pgvector gespeichert, für semantische Suche.</dd>
+        <dt>Upload-Session</dt><dd>Zwischenstand eines hochgeladenen Exposés vor dem finalen Speichern.</dd>
+      </dl>
+    </div>
+    <!-- claude:architecture:glossary:end -->
+
+    <!-- claude:architecture:end -->
+  </section>
+
+  <!-- ============ WISHLIST ============ -->
+  <section class="panel" id="wishlist">
+    <div class="card">
+      <h3>Neue Idee hinzufügen</h3>
+      <p class="muted">Wird sofort unten in der Liste angezeigt und im Browser gespeichert (localStorage). Über „HTML kopieren" erhältst Du den fertigen Marker-Snippet, den Du in <code>project-docs/index.html</code> zwischen <code>claude:wishlist:start</code> und <code>claude:wishlist:end</code> einfügst, damit die Änderung committet wird.</p>
+      <form class="bo-form" id="wishlist-form">
+        <label for="wl-title">Titel</label>
+        <input id="wl-title" name="title" placeholder="z. B. Map-Marker bei vielen Treffern clustern" required>
+        <label for="wl-desc">Beschreibung</label>
+        <textarea id="wl-desc" name="desc" placeholder="Was soll passieren und warum?"></textarea>
+        <div class="row">
+          <div>
+            <label for="wl-prio">Priorität</label>
+            <select id="wl-prio" name="prio">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div style="align-self:end;">
+            <button class="btn primary" type="submit">+ Idee hinzufügen</button>
+          </div>
+        </div>
+      </form>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn" id="wl-copy-all" type="button">📋 Komplette Wishlist als HTML kopieren</button>
+        <button class="btn ghost" id="wl-clear-local" type="button">Nur lokale (ungespeicherte) Ideen löschen</button>
+      </div>
+    </div>
+
+    <!-- claude:wishlist:start -->
+    <div class="grid grid-2" id="wishlist-grid">
+      <article class="card wishlist-item" data-priority="high" data-added="2026-05-19" data-persisted="true">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>Chatbot auf Du-Form trainieren</h3>
+          <span class="badge planned">Priority: high</span>
+        </div>
+        <p>System-Prompt und Trainingsbeispiele des AI-Assistenten konsequent auf Du-Form umstellen, passend zur restlichen Site.</p>
+        <p class="muted">Added: 2026-05-19</p>
+      </article>
+    </div>
+    <!-- claude:wishlist:end -->
+  </section>
+
+  <!-- ============ CHANGELOG ============ -->
+  <section class="panel" id="changelog">
+    <!-- claude:changelog:start -->
+    <div class="card">
+      <div class="changelog-entry">
+        <div class="date">2026-05-19</div>
+        <div>
+          <strong>project-docs/ eingeführt.</strong>
+          <p class="muted">Single-Page-HTML-Doku mit Overview, Features, Design, Architecture, Wishlist, Changelog. Logo aus <code>public/logos/</code>, Playwright-Screenshot-Skript, MAINTENANCE.md, CLAUDE.md-Hinweis. Skill „project-docs" angelegt.</p>
+        </div>
+      </div>
+      <div class="changelog-entry">
+        <div class="date">2026-05-19</div>
+        <div>
+          <strong>Du-Form, Hero-Redesign, Begrifflichkeiten.</strong>
+          <p class="muted">Komplette Site auf Du umgestellt. Hero "Büro mieten in Berlin / Intelligent suchen. Sofort finden. Direkt vergleichen." Neuer Suchplatzhalter, 3 Suchbeispiele. "Objekt"→"Angebot", "Portfolio"→"Merkliste", "Titel"→"Untertitel". Filter unter die Karte, Map-Attribution unter Filter, Spacer zwischen Hero und Karte. Distanzen auf 50&nbsp;m gerundet (UI + KI-Texte). Telefon einheitlich +49&nbsp;30&nbsp;70076690.</p>
+        </div>
+      </div>
+    </div>
+    <!-- claude:changelog:end -->
+  </section>
+
+  <footer class="muted" style="margin-top:48px; padding-top:24px; border-top:1px solid var(--border); font-size:12px;">
+    project-docs · maintained automatically by Claude · last build: <span id="footer-date"></span>
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === target));
+      history.replaceState(null, '', '#' + target);
+    });
+  });
+  const hash = location.hash.slice(1);
+  if (hash) document.querySelector(`.tab[data-tab="${hash}"]`)?.click();
+  try {
+    const meta = JSON.parse(document.getElementById('meta').textContent);
+    document.getElementById('footer-date').textContent = meta.lastUpdated || '';
+  } catch (e) {}
+
+  // ===== Interactive wishlist =====
+  const WL_KEY = 'project-docs:wishlist:local';
+  const wlGrid = document.getElementById('wishlist-grid');
+  const wlForm = document.getElementById('wishlist-form');
+
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function renderItem(item, local=false) {
+    const a = document.createElement('article');
+    a.className = 'card wishlist-item';
+    a.dataset.priority = item.priority;
+    a.dataset.added = item.added;
+    a.dataset.persisted = local ? 'false' : 'true';
+    a.dataset.id = item.id;
+    a.innerHTML = `
+      ${local ? '<button class="remove" title="Lokal entfernen" type="button">×</button>' : ''}
+      <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+        <h3>${escapeHtml(item.title)}</h3>
+        <span class="badge planned">Priority: ${escapeHtml(item.priority)}</span>
+      </div>
+      ${item.desc ? `<p>${escapeHtml(item.desc)}</p>` : ''}
+      <p class="muted">Added: ${escapeHtml(item.added)}${local ? ' · <em>lokal, noch nicht im Repo</em>' : ''}</p>
+    `;
+    if (local) {
+      a.querySelector('.remove').addEventListener('click', () => {
+        const items = loadLocal().filter(x => x.id !== item.id);
+        saveLocal(items);
+        a.remove();
+      });
+    }
+    return a;
+  }
+
+  function loadLocal() { try { return JSON.parse(localStorage.getItem(WL_KEY) || '[]'); } catch (e) { return []; } }
+  function saveLocal(items) { localStorage.setItem(WL_KEY, JSON.stringify(items)); }
+
+  function renderLocal() {
+    wlGrid.querySelectorAll('[data-persisted="false"]').forEach(n => n.remove());
+    loadLocal().forEach(item => wlGrid.appendChild(renderItem(item, true)));
+  }
+
+  function itemToHtml(item) {
+    return `      <article class="card wishlist-item" data-priority="${escapeHtml(item.priority)}" data-added="${escapeHtml(item.added)}" data-persisted="true">
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
+          <h3>${escapeHtml(item.title)}</h3>
+          <span class="badge planned">Priority: ${escapeHtml(item.priority)}</span>
+        </div>${item.desc ? `\n        <p>${escapeHtml(item.desc)}</p>` : ''}
+        <p class="muted">Added: ${escapeHtml(item.added)}</p>
+      </article>`;
+  }
+
+  function toast(msg) {
+    let t = document.querySelector('.toast');
+    if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  wlForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(wlForm);
+    const item = {
+      id: 'local-' + Date.now(),
+      title: (fd.get('title') || '').toString().trim(),
+      desc: (fd.get('desc') || '').toString().trim(),
+      priority: (fd.get('prio') || 'medium').toString(),
+      added: new Date().toISOString().slice(0,10),
+    };
+    if (!item.title) return;
+    const items = loadLocal(); items.push(item); saveLocal(items);
+    wlGrid.appendChild(renderItem(item, true));
+    wlForm.reset();
+    toast('Idee lokal gespeichert. Über „HTML kopieren" in die Datei übernehmen.');
+  });
+
+  document.getElementById('wl-copy-all')?.addEventListener('click', async () => {
+    const items = [];
+    wlGrid.querySelectorAll('[data-persisted="false"]').forEach(n => {
+      items.push({
+        title: n.querySelector('h3').textContent,
+        desc: n.querySelector('p:not(.muted)')?.textContent || '',
+        priority: n.dataset.priority,
+        added: n.dataset.added,
+      });
+    });
+    if (!items.length) { toast('Keine neuen lokalen Ideen zum Kopieren.'); return; }
+    const snippet = items.map(itemToHtml).join('\n');
+    try {
+      await navigator.clipboard.writeText(snippet);
+      toast(`${items.length} Idee(n) als HTML kopiert. Vor </div> in claude:wishlist einfügen.`);
+    } catch (e) {
+      prompt('Kopieren fehlgeschlagen — manuell kopieren:', snippet);
+    }
+  });
+
+  document.getElementById('wl-clear-local')?.addEventListener('click', () => {
+    if (!confirm('Alle nur-lokalen Wishlist-Ideen löschen?')) return;
+    saveLocal([]); renderLocal(); toast('Lokale Ideen gelöscht.');
+  });
+
+  renderLocal();
+</script>
+</body>
+</html>
