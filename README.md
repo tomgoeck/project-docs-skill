@@ -2,13 +2,26 @@
 
 *[English](#english) · [Deutsch](#deutsch)*
 
-A **Claude Code Skill** that gives every project a single-page, self-contained living documentation at `project-docs/index.html`. Claude reads it at the start of every session and writes meaningful changes back via surgical edits — so the doc actually stays in sync instead of rotting.
+![Example project-docs page](docs/screenshot-example.png)
+
+*Example: `project-docs/index.html` from a real project — rendered in the project's own brand (colors, fonts, logo), not as plain markdown.*
 
 ---
 
 ## English
 
-### What it does
+### The key idea
+
+The documentation is a **single, self-contained `index.html`** — not markdown.
+
+- **Human-readable.** Open it in any browser and it looks like a real product page, styled in the project's brand (logo, colors, fonts, spacing). No build step, no static site generator, no Docusaurus.
+- **Clean changelog & decisions log.** Section markers (`<!-- claude:NAME:start --> ... <!-- claude:NAME:end -->`) let Claude make surgical edits — no churn, no rewrites, no diff noise. The history actually accumulates instead of being clobbered.
+- **Portable across AI agent systems.** Cursor, Aider, Codex, ChatGPT, Gemini CLI — any agent can read a single HTML file. To share project context with a new tool, you copy *one* file. No vendor-specific format, no markdown-fragment graph, no embedding store to rebuild.
+- **Self-contained.** CSS + JS inline, < 100KB, images linked from `../public/...`. Drop it in a gist, attach it to an issue, mail it to a stakeholder — it just renders.
+
+This skill teaches Claude Code how to read, write, and bootstrap that file. But the file itself is the deliverable; the skill is just the maintenance harness.
+
+### How Claude uses it
 
 - **READ mode** — at the start of every session in a repo with `project-docs/`, Claude opens the doc first (meta block, file map, decisions, wishlist, glossary) **before** grepping or planning. This gives Claude oriented context without burning tokens on exploration.
 - **UPDATE mode** — after meaningful work, Claude surgically edits the relevant `<!-- claude:NAME:start --> ... <!-- claude:NAME:end -->` section, bumps `data-updated`, and appends a changelog entry. The full file is never rewritten.
@@ -68,7 +81,18 @@ MIT.
 
 ## Deutsch
 
-### Was es macht
+### Die Kernidee
+
+Die Doku ist eine **einzige, in sich geschlossene `index.html`** — kein Markdown.
+
+- **Für Menschen lesbar.** Im Browser öffnen, sieht aus wie eine echte Produktseite, gestylt im Branding des Projekts (Logo, Farben, Fonts, Spacing). Kein Build-Schritt, kein Static-Site-Generator, kein Docusaurus.
+- **Sauberes Changelog & Decisions Log.** Über Section-Marker (`<!-- claude:NAME:start --> ... <!-- claude:NAME:end -->`) macht Claude chirurgische Edits — kein Churn, keine Komplett-Rewrites, kein Diff-Rauschen. Die Historie akkumuliert sich wirklich, statt überschrieben zu werden.
+- **Portabel zwischen KI-Agenten-Systemen.** Cursor, Aider, Codex, ChatGPT, Gemini CLI — jeder Agent kann eine einzelne HTML-Datei lesen. Um Projektkontext mit einem neuen Tool zu teilen, kopierst du *eine* Datei. Kein Vendor-Format, kein Markdown-Fragment-Graph, kein Embedding-Store zum Neuaufbau.
+- **Self-contained.** CSS + JS inline, < 100 KB, Bilder verlinkt aus `../public/...`. In einen Gist werfen, an ein Issue hängen, einem Stakeholder mailen — rendert einfach.
+
+Dieser Skill bringt Claude Code bei, wie er diese Datei liest, schreibt und initial anlegt. Aber das eigentliche Artefakt ist die Datei selbst; der Skill ist nur das Wartungs-Geschirr.
+
+### Wie Claude sie nutzt
 
 - **READ-Modus** — am Anfang jeder Session in einem Repo mit `project-docs/` öffnet Claude die Doku zuerst (Meta-Block, File Map, Decisions, Wishlist, Glossar), **bevor** gegrept oder geplant wird. Damit hat Claude ohne Token-Verschwendung Kontext.
 - **UPDATE-Modus** — nach signifikanter Arbeit editiert Claude chirurgisch den passenden `<!-- claude:NAME:start --> ... <!-- claude:NAME:end -->`-Abschnitt, aktualisiert `data-updated` und ergänzt einen Changelog-Eintrag. Die Datei wird nie als Ganzes neu geschrieben.
